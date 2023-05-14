@@ -1,0 +1,80 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Mis canciones{% endblock %}
+{% block content %}
+{% if not request.user.is_authenticated %}
+<div class="alert alert-warning alert-dismissible fade show" role="alert">
+  <strong>Hola!,</strong> Necesitas autenticarte para acceder a esta página!
+  <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+    <span aria-hidden="true">&times;</span>
+  </button>
+</div>
+<br>
+<div class="card" style="width: 18rem;">
+  <img class="card-img-top" src="{% static 'registration/img/no.jpg' %}" alt="Acceso denegado">
+  <div class="card-body">
+    <h5 class="card-title">No puede acceder</h5>
+    <p class="card-text">Presiona el botón para autenticarte</p>
+    <a href="{% url 'login' %}" class="btn btn-primary">Autenticarse</a>
+  </div>
+</div>
+{% endif %}
+{% if request.user.is_authenticated %}
+{% include 'pages/includes/pages_menu.html' %}
+<main role="main">
+  <div class="container mb-4">
+    <table class="table table-responsive">
+      <thead class="thead-dark">
+        <tr>
+          <th scope="col">Id</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Fecha de subida</th>
+          <th scope="col">Archivo</th>
+          <th scope="col">Útlima modificaión</th>
+          <th scope="col">Ver</th>
+          <th scope="col">Borrar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for page in page_list|dictsort:"id" %}
+          <tr>
+            <td>
+              <h3 class="mb-4" style="color:marron;">{{page.id}}</h3>
+            </td>
+            <td>
+              <h3 class="mb-4" style="color:dark;">{{page.title}}</h3>
+            </td>
+            <td>
+              <p>{{page.created}}</p>
+            </td>
+            <td><audio src=/media/{{page.archivo}} controls="controls"  preload="none">
+                </audio>
+            </td>
+            <td>
+              <p>{{page.updated}}
+            </td>
+            <td>
+              {% if request.user %}
+                 <a href="{% url 'pages:page' page.id page.title|slugify %}">Ver</a>
+              {% endif %}
+            </td>
+            <td>
+              {% if request.user %}
+                <form action="{% url 'pages:delete' page.id %}" method="post" hidden>{% csrf_token %}
+                    <p>¿Estás seguro de que quieres borrar <b>"{{ object }}"</b>?</p>
+                    <input id="borrar_{{page.id}}" type="submit" class= "btn btn-primary btn-block" value="" />
+                </form>
+
+                <button type="submit" class="btn btn-primary" onclick="return alertify.confirm('Confirmación', '¿Desea eliminar el archivo?', function(){ $('input#borrar_{{page.id}}').trigger('click'); alertify.success('Ok'); }, function(){ });">
+                Borrar   
+                </button>
+              {% endif %}
+            </td> 
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+{% endif %}
+{% endblock %}

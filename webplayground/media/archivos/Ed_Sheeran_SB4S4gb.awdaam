@@ -1,0 +1,25 @@
+[
+    {
+        "inicio": 0,
+        "fin": 20000,
+        "texto": "Por AWDAAM",
+        "imagen": "about.jpg"
+    },
+    {
+        "inicio": 20000,
+        "fin": 28000,
+        "texto": "Do",
+        "imagen": "C_7.jpg"
+    },
+    {
+        "inicio": 30000,
+        "fin": 40000,
+        "texto": "Re",
+        "imagen": "D_maj.jpg"
+    },
+    {
+        "inicio": 40000,
+        "fin": 50000,
+        "texto": "Mi"
+    }
+]

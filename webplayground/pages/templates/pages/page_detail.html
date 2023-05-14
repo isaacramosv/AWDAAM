@@ -1,0 +1,197 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% if request.user.is_authenticated %}
+{% block title %}{{page.title}}{% endblock %}
+{% endif %}
+{% block content %}
+{% include 'pages/includes/pages_menu.html' %}
+<script>
+
+function accionPlay()
+{
+  let temporizador;
+	if(!medio.paused && !medio.ended) 
+	{
+		medio.pause();
+		play.value='\u25BA'; //\u25BA
+    clearInterval(temporizador);
+	}
+	else
+	{
+		medio.play();
+		play.value='||';
+    
+    temporizador = window.setInterval(function(){
+      lblTiempo.innerHTML = convertirEnteroToTiempo(medio.currentTime);
+      inputTiempo.value = medio.currentTime;
+
+      let seg =  medio.currentTime;
+      let etiqueta = archivoAwdaam.find(etiqueta => seg >= etiqueta.inicio && seg < etiqueta.fin );
+      if (etiqueta != undefined){
+        lblResultado.innerHTML = etiqueta.texto;
+        if (etiqueta.hasOwnProperty('texto')){
+          
+          imgAcorde.src = "/media/archivos/acordes/" + etiqueta.texto.replace(':','_') + ".jpg";
+
+        }
+      }
+
+    }, 100);
+
+	}
+}
+function accionReiniciar()
+{
+  	medio.currentTime = 0; 	
+  //Reproducir el vídeo
+  //Cambiar el valor del botón a ||
+}
+function accionRetrasar()
+{
+	medio.currentTime += -5; 	
+}
+function accionAdelantar()
+{
+  medio.currentTime += 5; 	
+}
+function accionSilenciar()
+{
+	medio.muted = !medio.muted;
+  if (medio.muted){
+    silenciar.value = 'Escuchar';
+  }
+  else{
+    silenciar.value = 'Silenciar';
+  }
+}
+function accionCambiarVolumen()
+{
+  let volumen = inputVolumen.value;
+  medio.volume = volumen;
+  lblVolumen.innerHTML = parseInt(volumen * 100) + "%";
+}
+function accionCambiarTiempo()
+{
+  let tiempo = inputTiempo.value;
+  medio.currentTime = tiempo;
+  lblTiempo.innerHTML = convertirEnteroToTiempo(tiempo);
+}
+function convertirEnteroToTiempo(sec){
+  let horas = parseInt(sec / 3600);
+  let minutos = ("0" + parseInt((sec % 3600) / 60)).slice(-2);
+  let segundos = ("0" + parseInt((sec % 3600) % 60)).slice(-2);
+  if (horas <= 0){
+    return  minutos + ":" + segundos;
+  }
+  return horas + ':' + minutos + ":" + segundos;
+}
+
+function iniciar() 
+{
+  imgAcorde=document.getElementById('imgAcorde');
+  medio=document.getElementById('medio');
+  play=document.getElementById('play');
+  reiniciar=document.getElementById('reiniciar');
+  retrasar=document.getElementById('retrasar');
+  adelantar=document.getElementById('adelantar');
+  silenciar=document.getElementById('silenciar');
+  lblVolumen=document.getElementById('lblVolumen');
+  inputVolumen=document.getElementById('inputVolumen');
+  lblTiempo=document.getElementById('lblTiempo');
+  inputTiempo=document.getElementById('inputTiempo');
+  lblDuracion=document.getElementById('lblDuracion');
+  lblResultado=document.getElementById('lblResultado');
+
+  let nombreArchivo=document.getElementById('archivo').value.split('.');
+  archivoAwdaam = {};
+  nombreArchivo.pop();
+  nombreArchivo = nombreArchivo.join() + ".awdaam";
+  $.getJSON(nombreArchivo, function(json) {
+    archivoAwdaam = json; // this will show the info it in firebug console
+    console.log(archivoAwdaam)
+  });
+
+	play.addEventListener('click', accionPlay);
+	reiniciar.addEventListener('click', accionReiniciar);
+	retrasar.addEventListener('click', accionRetrasar);
+	adelantar.addEventListener('click', accionAdelantar);
+	silenciar.addEventListener('click', accionSilenciar);
+  inputVolumen.addEventListener('change', accionCambiarVolumen);
+  inputTiempo.addEventListener('change', accionCambiarTiempo);
+  medio.volume = 0.5;
+  inputVolumen.value = 0.5;
+  inputTiempo.max = medio.duration;
+  lblDuracion.innerHTML = convertirEnteroToTiempo(medio.duration);
+}
+
+window.addEventListener('load', iniciar, false);
+</script>
+{% if request.user.is_authenticated %}
+<main role="main">
+  <div class="container">
+    <div class="row mt-3">
+      <div class="col-md-9 mx-auto">
+        <h2 class="section-heading mb-4">{{object.title}}</h2>
+        <div>
+          <style>#heading { color: #13b616; }</style>
+            <h0 id="heading">Archivo actual:</h0>
+            <br><br>
+            {{page.archivo}}
+            <br><br>
+            <br>
+
+
+            <audio id="medio" src=/media/{{page.archivo}} autobuffer></audio>
+
+                
+            <div class="container">
+              <div class="row">
+                <div class="col-2"></div>
+                <div class="col-8">
+                  <img id="imgAcorde" src="/media/archivos/intro.jpg" class="rounded img-thumbnail" alt="...">
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-2">
+                  <label id="lblTiempo">00:00</label>
+                </div>
+                <div class="col-8">
+                  <input class="w-100" type="range" id="inputTiempo" min="0" max="1" value="0.5" step="0.01">
+                </div>
+                <div class="col-2">
+                  <label id="lblDuracion">00:00</label>
+                </div>
+              </div>
+              <div class="container">
+                <div class="row">
+                <div class="col order-last">
+                  <label id="lblVolumen">50%</label>
+                  <input type="range" id="inputVolumen" min="0" max="1" value="0.5" step="0.01">
+                </div>
+                <div class="col">
+                  <input type="button" id="reiniciar" value="reiniciar">
+                  <input type="button" id="retrasar" value="&laquo;">
+                  <input class="btn btn-success" type="button" id="play" value="&#9658;">
+                  <input type="button" id="adelantar" value="&raquo;">
+                  <input type="button" id="silenciar" value="silenciar">
+                </div>
+                <div class="col order-first ">
+                  <input type="hidden" id="archivo" value=/media/{{page.archivo}}>
+                  <label id="lblResultado">Res</label>
+                </div>
+              </div>
+            </div>
+                
+          {% if request.user %}
+            <div class="row">
+              <div class="col-6"><br><p><a href="{% url 'pages:update' page.id %}">Editar</a></div>
+              <div class="col-6"></p><a href="{% url 'pages:pages'%}">Volver</a></div>
+            </div>                
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endif %}
+{% endblock %}
