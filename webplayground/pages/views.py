@@ -42,7 +42,7 @@ class PageCreateView(CreateView):
 
         files = {'file': open(path, 'rb')}            
 
-        url = 'ec2-18-189-43-101.us-east-2.compute.amazonaws.com'
+        url = 'http://ec2-18-216-190-74.us-east-2.compute.amazonaws.com'
 
         resultado = requests.post(url=url, data={}, files=files)
 
